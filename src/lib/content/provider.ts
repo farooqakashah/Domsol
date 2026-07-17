@@ -7,10 +7,10 @@ import type { BlogPost, FaqItem, GuideSection, TeamMember, Testimonial } from '@
  * one-file change.
  */
 export interface ContentProvider {
-  getBlogPosts(): Promise<BlogPost[]>;
-  getBlogPost(slug: string): Promise<BlogPost | null>;
-  getTeamMembers(): Promise<TeamMember[]>;
+  getBlogPosts(locale?: string): Promise<BlogPost[]>;
+  getBlogPost(slug: string, locale?: string): Promise<BlogPost | null>;
+  getTeamMembers(locale?: string): Promise<TeamMember[]>;
   getTestimonials(): Promise<Testimonial[]>;
-  getFaqs(): Promise<FaqItem[]>;
+  getFaqs(locale?: string): Promise<FaqItem[]>;
   getGuideSections(): Promise<GuideSection[]>;
 }

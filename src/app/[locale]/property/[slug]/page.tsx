@@ -3,6 +3,7 @@ import { Container } from '@/components/ui/Container';
 import { SmartPropertyWidget } from '@/components/SmartPropertyWidget';
 import { SpwDetail } from '@/components/widget/SpwDetail';
 import { SITE } from '@/lib/constants/site';
+import { getTranslations } from '@/lib/i18n/translations';
 
 interface PropertyPageProps {
   params: { locale: string; slug: string };
@@ -21,9 +22,11 @@ interface PropertyPageProps {
  * fully-SSR'd detail page with no other changes needed downstream.
  */
 export function generateMetadata({ params }: PropertyPageProps): Metadata {
+  const t = getTranslations(params.locale).propertyDetail;
+
   return {
-    title: 'Property details',
-    description: `View full details, photos, and pricing for this Costa del Sol property, presented by ${SITE.fullName}.`,
+    title: t.title,
+    description: t.description.replace('Domsol Real Estate', SITE.fullName),
     alternates: {
       canonical: `${SITE.url}/${params.locale}/property/${params.slug}`,
     },

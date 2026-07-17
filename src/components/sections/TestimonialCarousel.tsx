@@ -1,54 +1,90 @@
 'use client';
 
-import { useState } from 'react';
-import { Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Star, Quote } from 'lucide-react';
 import type { Testimonial } from '@/types/content';
 
-export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
-  const [index, setIndex] = useState(0);
-  const current = items[index];
-  if (!current) return null;
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay, Navigation, Pagination } from 'swiper/modules';
+
+import 'swiper/css';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
+
+interface Props {
+  testimonials: Testimonial[];
+}
+
+export function TestimonialCarousel({ testimonials }: Props) {
+  if (!testimonials.length) return null;
 
   return (
-    <div className="mx-auto max-w-2xl text-center">
-      <div className="mb-4 flex justify-center gap-1 text-gold-400">
-        {Array.from({ length: current.rating }).map((_, i) => (
-          <Star key={i} size={18} fill="currentColor" strokeWidth={0} />
-        ))}
-      </div>
-      <blockquote className="font-display text-xl text-ink-950 sm:text-2xl">
-        &ldquo;{current.quote}&rdquo;
-      </blockquote>
-      <p className="mt-6 text-sm text-ink-500">
-        {current.authorName} · {current.authorLocation}
-      </p>
+    <Swiper
+      modules={[Autoplay, Navigation, Pagination]}
+      slidesPerView={1}
+      spaceBetween={24}
+      loop={true}
+      speed={700}
+      autoplay={{
+        delay: 4500,
+        disableOnInteraction: false,
+        pauseOnMouseEnter: true,
+      }}
+      navigation
+      pagination={{ clickable: true }}
+      breakpoints={{
+        640: {
+          slidesPerView: 1,
+        },
+        768: {
+          slidesPerView: 2,
+        },
+        1200: {
+          slidesPerView: 3,
+        },
+      }}
+      className="testimonial-swiper pb-14"
+    >      {testimonials.map((testimonials, index) => (
+        <SwiperSlide key={`${testimonials.authorName}-${index}`}>
+          <figure className="flex h-full flex-col rounded-sm border border-white/10 bg-white/[0.03] p-7 backdrop-blur-sm transition-all duration-300 hover:border-[#C9A14A]/30 hover:bg-white/[0.06]">
 
-      <div className="mt-8 flex items-center justify-center gap-4">
-        <button
-          aria-label="Previous testimonial"
-          onClick={() => setIndex((i) => (i - 1 + items.length) % items.length)}
-          className="rounded-full border border-ink-950/15 p-2 hover:border-ink-950/40"
-        >
-          <ChevronLeft size={18} />
-        </button>
-        <div className="flex gap-2">
-          {items.map((_, i) => (
-            <button
-              key={i}
-              aria-label={`Go to testimonial ${i + 1}`}
-              onClick={() => setIndex(i)}
-              className={`h-1.5 w-6 rounded-full transition-colors ${i === index ? 'bg-clay-500' : 'bg-sand-200'}`}
+            {/* Quote Icon */}
+            <Quote
+              size={28}
+              className="mb-5 text-[#C9A14A]/70"
+              strokeWidth={2}
             />
-          ))}
-        </div>
-        <button
-          aria-label="Next testimonial"
-          onClick={() => setIndex((i) => (i + 1) % items.length)}
-          className="rounded-full border border-ink-950/15 p-2 hover:border-ink-950/40"
-        >
-          <ChevronRight size={18} />
-        </button>
-      </div>
-    </div>
+
+            {/* Quote */}
+            <blockquote className="mb-6 flex-1 text-base leading-relaxed text-white/90">
+              &ldquo;{testimonials.quote}&rdquo;
+            </blockquote>
+
+            {/* Stars */}
+            <div className="mb-4 flex gap-1">
+              {Array.from({ length: testimonials.rating }).map((_, i) => (
+                <Star
+                  key={i}
+                  size={14}
+                  className="fill-[#C9A14A] text-[#C9A14A]"
+                  strokeWidth={1}
+                />
+              ))}
+            </div>
+
+            {/* Author */}
+            <figcaption className="mt-auto">
+              <div className="font-medium text-white">
+                {testimonials.authorName}
+              </div>
+
+              <div className="mt-1 text-xs uppercase tracking-[0.18em] text-white/55">
+                {testimonials.authorLocation}
+              </div>
+            </figcaption>
+
+          </figure>
+        </SwiperSlide>
+      ))}
+          </Swiper>
   );
 }

@@ -6,6 +6,7 @@ import { content } from '@/lib/content';
 import { formatDate } from '@/lib/utils/format-date';
 import { articleJsonLd } from '@/lib/seo/json-ld';
 import { SITE } from '@/lib/constants/site';
+import { getTranslations } from '@/lib/i18n/translations';
 
 interface BlogPostPageProps {
   params: { locale: string; slug: string };
@@ -28,10 +29,12 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
-  const post = await content.getBlogPost(params.slug);
+  const post = await content.getBlogPost(params.slug, params.locale);
+  const t = getTranslations(params.locale).propertyDetail;
   if (!post) notFound();
 
   const url = `${SITE.url}/${params.locale}/blog/${post.slug}`;
+  const dateLocale = params.locale === 'es' ? 'es-ES' : params.locale === 'pl' ? 'pl-PL' : 'en-US';
 
   return (
     <>
@@ -44,7 +47,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       </div>
       <Container className="max-w-2xl py-12">
         <p className="text-sm text-ink-500">
-          {formatDate(post.publishedAt)} · {post.readingTimeMinutes} min read · {post.author}
+          {formatDate(post.publishedAt, dateLocale)} · {post.readingTimeMinutes} min read · {post.author}
         </p>
         <h1 className="mt-2 font-display text-4xl text-ink-950">{post.title}</h1>
         <div className="prose prose-neutral mt-8 max-w-none">

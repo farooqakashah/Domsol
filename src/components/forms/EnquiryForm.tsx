@@ -3,10 +3,15 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useParams } from 'next/navigation';
 import { enquirySchema, type EnquiryInput } from '@/lib/validation/enquiry-schema';
 import { Button } from '@/components/ui/Button';
+import { getTranslations } from '@/lib/i18n/translations';
 
 export function EnquiryForm() {
+  const params = useParams<{ locale?: string }>();
+  const locale = params?.locale ?? 'en';
+  const t = getTranslations(locale).common;
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const {
     register,
@@ -34,10 +39,8 @@ export function EnquiryForm() {
   if (status === 'success') {
     return (
       <div className="rounded-card border border-sand-200 bg-sand-50 p-6 text-center">
-        <p className="font-display text-lg text-ink-950">Message sent</p>
-        <p className="mt-1 text-sm text-ink-700">
-          One of our advisors will reply within one business day.
-        </p>
+        <p className="font-display text-lg text-ink-950">{t.messageSent}</p>
+        <p className="mt-1 text-sm text-ink-700">{t.messageSentBody}</p>
       </div>
     );
   }
@@ -48,7 +51,7 @@ export function EnquiryForm() {
 
       <div>
         <label htmlFor="fullName" className="mb-1 block text-sm font-medium text-ink-950">
-          Full name *
+          {t.fullName} *
         </label>
         <input
           id="fullName"
@@ -60,7 +63,7 @@ export function EnquiryForm() {
 
       <div>
         <label htmlFor="email" className="mb-1 block text-sm font-medium text-ink-950">
-          Email *
+          {t.email} *
         </label>
         <input
           id="email"
@@ -73,7 +76,7 @@ export function EnquiryForm() {
 
       <div>
         <label htmlFor="phone" className="mb-1 block text-sm font-medium text-ink-950">
-          Phone
+          {t.phone}
         </label>
         <input
           id="phone"
@@ -84,7 +87,7 @@ export function EnquiryForm() {
 
       <div>
         <label htmlFor="message" className="mb-1 block text-sm font-medium text-ink-950">
-          Your message
+          {t.message}
         </label>
         <textarea
           id="message"
@@ -96,17 +99,12 @@ export function EnquiryForm() {
       </div>
 
       <Button type="submit" disabled={status === 'submitting'} className="w-full">
-        {status === 'submitting' ? 'Sending…' : 'Send enquiry'}
+        {status === 'submitting' ? t.sending : t.sendEnquiry}
       </Button>
 
-      {status === 'error' && (
-        <p className="text-sm text-red-600">Something went wrong — please try again.</p>
-      )}
+      {status === 'error' && <p className="text-sm text-red-600">{t.formError}</p>}
 
-      <p className="text-xs text-ink-500">
-        By submitting this form you agree to be contacted by our team. We never share your details
-        with third parties.
-      </p>
+      <p className="text-xs text-ink-500">{t.formDisclaimer}</p>
     </form>
   );
 }

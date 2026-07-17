@@ -3,7 +3,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
-
+import { getTranslations } from '@/lib/i18n/translations';
+import { ArrowRight } from "lucide-react";
 export const metadata: Metadata = {
   title: 'Buyer\u2019s Guide to the Costa del Sol',
   description:
@@ -13,52 +14,48 @@ export const metadata: Metadata = {
 interface GuideCard {
   id: string;
   number: string;
-  title: string;
-  description: string;
   image: string;
-  imageAlt: string;
 }
 
 const guideCards: GuideCard[] = [
   {
     id: 'buying-property-spain-non-residents',
     number: '01',
-    title: 'Buying a property in Spain for non-residents',
-    description:
-      'Buying a property on the Costa del Sol is the dream of many — whether as an investment, second residence, or a place to retire. At Domsol, we understand that the buying process abroad can be complex. This guide offers you all the necessary information to make a decision with full legal certainty.',
     image: 'https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=1400&q=80',
-    imageAlt: 'Buying a property in Spain for non-residents',
   },
   {
     id: 'mortgage-guide-polish-clients',
     number: '02',
-    title: 'Mortgage guide for Polish clients',
-    description:
-      'Did you know that you can finance the purchase of a property in Marbella or Estepona with a Spanish bank if you are a Polish resident? Here we explain the current market conditions for non-residents.',
     image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1400&q=80',
-    imageAlt: 'Mortgage guide for Polish clients',
   },
   {
     id: 'buying-process-step-by-step',
     number: '03',
-    title: 'The buying process on the Costa del Sol, step by step',
-    description:
-      'Transparency is the foundation of trust. Here you will find clear information about what will happen from the moment you choose your property until you receive the keys and move into your new home.',
     image: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1400&q=80',
-    imageAlt: 'The buying process on the Costa del Sol, step by step',
   },
   {
     id: 'costs-taxes-requirements',
     number: '04',
-    title: 'Costs, taxes and requirements',
-    description:
-      'Buying a property in Andalusia involves additional costs that should be taken into account in advance. Read the full breakdown for complete transparency throughout the entire process.',
     image: 'https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=1400&q=80',
-    imageAlt: 'Costs, taxes and requirements',
   },
 ];
 
 export default function GuidePage({ params }: { params: { locale: string } }) {
+  const translations = getTranslations(params.locale);
+  const t = translations.guide;
+  const c = translations.common;
+
+  const translatedCards = guideCards.map((card, index) => {
+    const translatedCard = t.cards[index];
+
+    return {
+      ...card,
+      title: translatedCard?.title ?? '',
+      description: translatedCard?.description ?? '',
+      imageAlt: translatedCard?.imageAlt ?? '',
+    };
+  });
+
   return (
     <>
       <section
@@ -81,21 +78,17 @@ export default function GuidePage({ params }: { params: { locale: string } }) {
           }}
         />
         <Container className="relative z-10 w-full text-center">
-          <p className="mb-5 text-sm uppercase tracking-wider text-gold-400">Guide</p>
-          <h1 className="font-display text-4xl tracking-tight md:text-5xl">Fewer doubts, better decisions.</h1>
+          <p className="mb-5 text-sm uppercase tracking-wider text-gold-400">{t.heroEyebrow}</p>
+          <h1 className="font-display text-4xl tracking-tight md:text-5xl">{t.heroTitle}</h1>
           <div className="mx-auto my-7 h-px w-[88px] bg-gold-400" />
-          <p className="mx-auto max-w-3xl text-lg leading-relaxed text-white/85">
-            Buying a property on the Costa del Sol is an important decision. So that you can make it with full confidence,
-            we have prepared practical guides on taxes, legal procedures, and financing, specifically designed for
-            non-residents.
-          </p>
+          <p className="mx-auto max-w-3xl text-lg leading-relaxed text-white/85">{t.heroBody}</p>
         </Container>
       </section>
 
       <section className="bg-white py-20 lg:py-24">
         <Container>
           <div className="grid gap-8 md:grid-cols-2 md:auto-rows-fr">
-            {guideCards.map((card) => (
+            {translatedCards.map((card) => (
               <article
                 key={card.id}
                 id={card.id}
@@ -115,7 +108,7 @@ export default function GuidePage({ params }: { params: { locale: string } }) {
                   <p className="flex-grow text-sm leading-relaxed text-ink-700">{card.description}</p>
                   <Link href={`/${params.locale}/contact`}>
                     <Button variant="ghost" className="w-full">
-                      Read More
+                      {c.readMore}
                     </Button>
                   </Link>
                 </div>
@@ -126,22 +119,47 @@ export default function GuidePage({ params }: { params: { locale: string } }) {
       </section>
 
       <section
-        className="py-20 text-white lg:py-24"
+        className="relative py-10 lg:py-12"
         style={{ backgroundColor: '#2b3a4a' }}
       >
-        <Container className="text-center">
-          <h2 className="font-display text-3xl md:text-4xl">Talk to an advisor before you decide</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-white/75">
-            Every purchase is different. A 15-minute call with our team can save you weeks of uncertainty — and put
-            your specific case in context.
-          </p>
-          <Link href={`/${params.locale}/contact`}>
-            <Button className="mt-8 bg-gold-400 text-ink-950 hover:bg-gold-500">
-              Book a Free Consultation
-            </Button>
-          </Link>
-        </Container>
+      <Container className="relative overflow-hidden rounded-2xl px-8 py-6 text-center">
+  {/* Background Pattern */}
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0"
+    style={{
+      backgroundImage:
+        "repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 14px)",
+    }}
+  />
+
+  {/* Content */}
+  <div className="relative z-10">
+    <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-gold-400">
+  Still have questions?
+</p>
+
+   <h2 className="mb-5 font-display text-[clamp(1.875rem,3.4vw,2.75rem)] leading-tight text-[#F5F1E8]">
+  Talk to an advisor before you decide
+</h2>
+
+   <p className="mx-auto mt-3 max-w-none text-base leading-7 text-white/80 md:whitespace-nowrap md:text-lg">
+  Every purchase is different. A 15-minute call with our team can save you weeks of uncertainty — and put your specific case in context.
+</p>
+
+   
+
+<Link href={`/${params.locale}/contact`}>
+  <Button className="mt-8 inline-flex items-center gap-3 rounded-lg bg-[#C9A14A] px-7 py-3 font-medium text-white shadow-md transition-all duration-300 hover:bg-[#D4AF37] hover:shadow-lg">
+    <span>BOOK A FREE CONSULTATION</span>
+    <ArrowRight className="ml-2 h-4 w-4 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+  </Button>
+</Link>
+  </div>
+</Container>
       </section>
+      <div className="h-px w-full bg-gradient-to-r from-[#2b3a4a] via-[#d4af37] to-[#2b3a4a]" />
     </>
+    
   );
 }
